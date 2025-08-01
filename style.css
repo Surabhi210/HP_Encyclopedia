@@ -1,0 +1,486 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Times New Roman', Times, serif;
+}
+:root {
+  --shadow-medium: rgba(0, 0, 0, 0.2);
+}
+
+.hidden {
+    display: none;
+}
+
+body {
+    min-height: 100vh;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    transition: all 0.5s ease-in-out;
+    overflow-x: hidden;
+}
+
+/* ========================================
+   THEME STYLES
+======================================== */
+body.light {
+    background-image: url("bg_light.png");
+    color: #000000;
+    --bg-overlay: rgba(255, 255, 255, 0.8);
+    --text-primary: #111;
+    --text-secondary: #444;
+    --accent-gold: #f1c40f;
+
+}
+
+body.dark {
+    background-image: url("bg_dark.png");
+    color: #ffffff;
+    --bg-overlay: rgba(0, 0, 0, 0.5);
+    --text-primary: #fff;
+    --text-secondary: #ccc;
+    --accent-gold: #f39c12;
+
+}
+
+header,
+nav {
+    backdrop-filter: blur(7px);
+}
+
+header h1 {
+    font-size: 3.5rem;
+    color: transparent;
+    -webkit-text-stroke: 2px;
+    text-align: center;
+    font-weight: bolder;
+}
+
+body.light header h1 {
+    -webkit-text-stroke-color: rgb(0, 0, 0);
+    text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+body.dark header h1 {
+    -webkit-text-stroke-color: white;
+    text-shadow: 1px 1px 4px rgba(255, 255, 255, 0.3);
+}
+
+nav.btns {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    padding: 2rem;
+    flex-wrap: wrap;
+}
+
+/* ========================================
+   BUTTONS
+======================================== */
+button {
+    padding: 0.8rem 1.6rem;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1.4rem;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+
+
+
+body.light button {
+    background: linear-gradient(135deg, #050618 0%, #00f2fe 100%);
+    color: white;
+}
+
+body.light button:hover {
+    transform: translateY(-2px);
+    transform: scale(1.09);
+    box-shadow: 0 0 5px 5px #ff1111;
+    /* offset-x offset-y blur radius spread-radius */
+}
+
+body.dark button {
+    background: linear-gradient(135deg, #1632ae 0%, #1a0332 100%);
+    color: white;
+
+}
+
+body.dark button:hover {
+    transform: translateY(-2px);
+    transform: scale(1.09);
+    box-shadow: 0 0 5px 5px #fffb08;
+}
+
+#controls,
+#charControls {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    
+}
+
+#controls input,
+#controls select {
+  padding: 1.2rem 2rem;
+  font-size: 1.54rem;
+  font-weight: bold;
+  border-radius: 30px;
+  min-width: 250px;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+
+#controls input::placeholder {
+  font-size: 1.1rem;
+  color: #666;
+}
+input,
+select {
+    padding: 0.8rem 1.2rem;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    font-size: 1.3rem;
+    background: var(--bg-overlay);
+    color: var(--text-primary);
+    transition: 0.3s ease;
+    min-width: 150px;
+    outline: none;
+}
+#searchInput{
+  font-size: 1.3rem;
+}
+input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+  transform: translateY(-1px);
+}
+
+/* =============================
+   SPELL FLIP CARDS
+============================= */
+#spellList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.card {
+  perspective: 1000px;
+  height: 240px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.3s ease;
+  border-radius: 15px;
+  overflow: hidden;
+  position: relative;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card-inner {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.7s ease;
+}
+
+.card:hover .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-front,
+.card-back {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  padding: 1.2rem;
+  border-radius: 15px;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+}
+
+
+.card-front {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  z-index: 2;
+}
+
+.card-back {
+  background: var(--bg-overlay-dark);
+  color: var(--text-secondary);
+  transform: rotateY(180deg);
+  backface-visibility: hidden;
+  pointer-events: auto; /* ✅ ensure clicks go through */
+}
+
+.card h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.8rem;
+  color: var(--accent-gold);
+}
+
+.card p {
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.card small {
+  font-size: 0.85rem;
+  opacity: 0.7;
+  margin-top: auto;
+}
+
+body.dark .card-back {
+  background: linear-gradient(135deg, rgba(75, 0, 130, 0.9), rgba(25, 25, 112, 0.9));
+  color: #e6e6fa;  /* Light lavender text */
+}
+
+body.light .card-back {
+  background: linear-gradient(135deg, rgba(138, 43, 226, 0.8), rgba(72, 61, 139, 0.8));
+  color: #ffffff;  /* White text */
+}
+
+.card-back:hover {
+  box-shadow: 0 0 10px var(--accent-gold);
+  cursor: pointer;
+}
+
+/* =============================
+   MODAL STYLES
+============================= */
+.modal {
+  display: none; /* hidden by default */
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7); /* dark transparent background */
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+}
+
+.modal-content {
+  background-color: var(--bg-overlay);
+  color: var(--text-primary);
+  padding: 2rem;
+  border-radius: 15px;
+  max-width: 500px;
+  width: 100%;
+  box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  position: relative;
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+.close-btn {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  cursor: pointer;
+  color: var(--accent-gold);
+  transition: transform 0.2s ease;
+}
+
+.close-btn:hover {
+  transform: scale(1.2);
+  color: red;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* =============================
+   CHARACTER CARDS
+============================= */
+#charList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
+  padding: 1.5rem;
+}
+
+.info-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  border-left: 8px solid #ccc;
+  max-width: 100%;
+}
+
+.info-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 0 15px var(--accent-gold);
+}
+
+.info-card img.char-img {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  object-position: top;
+  border-top-left-radius: 15px;
+  border-top-right-radius: 15px;
+}
+
+.info-card h3 {
+  font-size: 1.4rem;
+  margin: 0.8rem 1rem 0.2rem;
+  color: var(--accent-gold);
+}
+
+.info-card p {
+  font-size: 1.05rem;
+  margin: 0.2rem 1rem 0.6rem;
+  line-height: 1.5;
+}
+
+/* House-specific hover glows */
+.info-card[data-house="Gryffindor"]:hover {
+  box-shadow: 0 0 15px #ae0001;
+}
+.info-card[data-house="Slytherin"]:hover {
+  box-shadow: 0 0 15px #2a623d;
+}
+.info-card[data-house="Ravenclaw"]:hover {
+  box-shadow: 0 0 15px #222f5b;
+}
+.info-card[data-house="Hufflepuff"]:hover {
+  box-shadow: 0 0 15px #ecb939;
+}
+
+/* =============================
+   HOUSE CARDS
+============================= */
+#houseList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2.5rem;
+  padding: 3rem;
+}
+
+.house-card {
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  border-radius: 20px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+  padding: 2rem;
+  width: 300px;
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.house-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 0 18px var(--accent-gold);
+}
+
+.house-logo {
+  width: 110px;
+  height: auto;
+  margin-bottom: 1.2rem;
+  object-fit: contain;
+  transition: transform 0.3s ease, filter 0.3s ease;
+}
+
+.house-logo:hover {
+  transform: scale(1.15);
+  filter: drop-shadow(0 0 12px var(--accent-gold));
+}
+
+/* =============================
+   HEADINGS
+============================= */
+#characters h2,
+#spells h2,
+#houses h2 {
+  font-size: 2.8rem;
+  font-weight: bold;
+  text-align: center;
+  margin: 2.5rem 0 1.5rem 0;
+  color: var(--accent-gold);
+  text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.5);
+}
+
+/* =============================
+   FILTERS & SEARCH BAR
+============================= */
+#controls input,
+#controls select {
+  padding: 1.4rem 2rem;
+  font-size: 1.6rem;
+  font-weight: bold;
+  border-radius: 30px;
+  min-width: 260px;
+  border: none;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+#controls input::placeholder {
+  font-size: 1.2rem;
+  color: #666;
+}
+
+input,
+select {
+  padding: 1rem 1.5rem;
+  border: 2px solid transparent;
+  border-radius: 25px;
+  font-size: 1.4rem;
+  background: var(--bg-overlay);
+  color: var(--text-primary);
+  transition: 0.3s ease;
+  min-width: 180px;
+  outline: none;
+}
+
+input::placeholder {
+  color: var(--text-secondary);
+  opacity: 0.7;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+  transform: translateY(-1px);
+}

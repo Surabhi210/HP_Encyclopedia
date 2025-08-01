@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harry Potter Encyclopedia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="dark">
+  <header>
+    <h1 id="mainheading">🧙‍♂️ Harry Potter Encyclopedia</h1>
+  </header>
+
+  <nav class="btns">
+    <button onclick="showSection('spells')">🪄 Spells</button>
+    <button onclick="showSection('characters')">🧙 Characters</button>
+    <button onclick="showSection('houses')">🏰 Houses</button>
+    <button onclick="toggleTheme()">🌓 Toggle Theme</button>
+  </nav>
+
+  <!-- Spells Section -->
+  <div id="spells" class="hidden">
+    <div id="controls">
+      <input type="text" id="searchInput" placeholder="Search spells...">
+      <select id="typeFilter">
+        <option value="All">All Types</option>
+      </select>
+      <select id="sortSpells">
+        <option value="default">Sort</option>
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+      </select>
+    </div>
+    <div id="spellList">Loading spells...</div>
+  </div>
+
+  <!-- Characters Section -->
+  <div id="characters" class="hidden">
+    <h2>Characters</h2>
+    <div id="charControls">
+      <input type="text" id="charSearch" placeholder="Search characters...">
+      <select id="houseFilter">
+        <option value="All">All Houses</option>
+        <option value="Gryffindor">Gryffindor</option>
+        <option value="Slytherin">Slytherin</option>
+        <option value="Hufflepuff">Hufflepuff</option>
+        <option value="Ravenclaw">Ravenclaw</option>
+      </select>
+    </div>
+    <div id="charList">Loading characters...</div>
+  </div>
+
+  <!-- Houses Section -->
+  <div id="houses" class="hidden">
+    <h2>Houses</h2>
+    <div id="houseList">Loading houses...</div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <span class="close-btn" id="closeModal">&times;</span>
+      <h2 id="modalName"></h2>
+      <p><strong>Type:</strong> <span id="modalType"></span></p>
+      <p><strong>Description:</strong> <span id="modalDesc"></span></p>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    const body = document.body;
+    const sections = ['spells', 'characters', 'houses'];
+    const modal = document.getElementById("modal");
+    const modalName = document.getElementById("modalName");
+    const modalType = document.getElementById("modalType");
+    const modalDesc = document.getElementById("modalDesc");
+    const closeModal = document.getElementById("closeModal");
+
+    const spellList = document.getElementById("spellList");
+    const searchInput = document.getElementById("searchInput");
+    const typeFilter = document.getElementById("typeFilter");
+    const sortSpells = document.getElementById("sortSpells");
+
+    const charList = document.getElementById("charList");
+    const charSearch = document.getElementById("charSearch");
+    const houseFilter = document.getElementById("houseFilter");
+
+    let allSpells = [];
+    let allCharacters = [];
+
+    function showSection(id) {
+      sections.forEach(sec => document.getElementById(sec).classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function toggleTheme() {
+      if (body.classList.contains("dark")) {
+        body.classList.replace("dark", "light");
+      } else {
+        body.classList.replace("light", "dark");
+      }
+    }
+
+    closeModal.onclick = () => modal.style.display = "none";
+    window.onclick = e => {
+      if (e.target === modal) modal.style.display = "none";
+    }
+
+    async function fetchSpells() {
+      try {
+        const res = await fetch("https://hp-api.onrender.com/api/spells");
+        const spells = await res.json();
+        allSpells = spells;
+        populateTypeDropdown(spells);
+        displaySpells(spells);
+
+        searchInput.oninput = filterSpells;
+        typeFilter.onchange = filterSpells;
+        sortSpells.onchange = filterSpells;
+      } catch (err) {
+        spellList.innerHTML = '<p style="color:red;">⚠️ Failed to load spells.</p>';
+      }
+    }
+
+    function populateTypeDropdown(spells) {
+      const types = new Set();
+      spells.forEach(s => s.type && types.add(s.type));
+      types.forEach(type => {
+        const opt = document.createElement("option");
+        opt.value = type;
+        opt.textContent = type;
+        typeFilter.appendChild(opt);
+      });
+    }
+
+    function filterSpells() {
+      let keyword = searchInput.value.toLowerCase();
+      let selected = typeFilter.value;
+      let sorted = sortSpells.value;
+
+      let filtered = allSpells.filter(spell =>
+        spell.name.toLowerCase().includes(keyword) &&
+        (selected === "All" || spell.type === selected)
+      );
+
+      if (sorted === "az") filtered.sort((a, b) => a.name.localeCompare(b.name));
+      if (sorted === "za") filtered.sort((a, b) => b.name.localeCompare(a.name));
+
+      displaySpells(filtered);
+    }
+
+    function displaySpells(spells) {
+      spellList.innerHTML = "";
+      const count = document.createElement("p");
+      count.textContent = `Showing ${spells.length} of ${allSpells.length} spells`;
+      count.style.gridColumn = "1 / -1";
+      count.style.fontWeight = "bold";
+      spellList.appendChild(count);
+
+      spells.forEach(spell => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const cardInner = document.createElement("div");
+        cardInner.className = "card-inner";
+
+        const front = document.createElement("div");
+        front.className = "card-front";
+        front.innerHTML = `
+          <h3>${spell.name}</h3>
+          <p>${spell.type || "Unknown"}</p>
+        `;
+
+        const back = document.createElement("div");
+        back.className = "card-back";
+        back.innerHTML = `
+          <p>${spell.description || "No description."}</p>
+          <small>Click for more</small>
+        `;
+
+        cardInner.appendChild(front);
+        cardInner.appendChild(back);
+        card.appendChild(cardInner);
+
+        cardInner.addEventListener("click", () => {
+          modalName.textContent = spell.name;
+          modalType.textContent = spell.type || "Unknown";
+          modalDesc.textContent = spell.description || "No description.";
+          modal.style.display = "flex";
+        });
+
+        spellList.appendChild(card);
+      });
+    }
+
+    async function fetchCharacters() {
+      try {
+        const res = await fetch("https://hp-api.onrender.com/api/characters");
+        const chars = await res.json();
+        allCharacters = chars;
+        displayCharacters(chars.slice(0, 50));
+
+        charSearch.oninput = filterCharacters;
+        houseFilter.onchange = filterCharacters;
+      } catch (err) {
+        charList.innerHTML = '<p style="color:red;">⚠️ Failed to load characters.</p>';
+      }
+    }
+
+    function filterCharacters() {
+      const keyword = charSearch.value.toLowerCase();
+      const selectedHouse = houseFilter.value;
+      const filtered = allCharacters.filter(c =>
+        c.name.toLowerCase().includes(keyword) &&
+        (selectedHouse === "All" || c.house === selectedHouse)
+      );
+      displayCharacters(filtered.slice(0, 50));
+    }
+
+    function displayCharacters(chars) {
+      charList.innerHTML = "";
+      chars.forEach(c => {
+        const div = document.createElement("div");
+        div.className = "info-card";
+
+        let houseColor = "#ccc";
+        if (c.house === "Gryffindor") houseColor = "#ae0001";
+        else if (c.house === "Slytherin") houseColor = "#2a623d";
+        else if (c.house === "Ravenclaw") houseColor = "#222f5b";
+        else if (c.house === "Hufflepuff") houseColor = "#ecb939";
+div.className = "info-card";
+div.setAttribute("data-house", c.house || "Unknown");
+const image = c.image && c.image.trim() !== "" ? c.image : "https://via.placeholder.com/300x400?text=No+Image";
+        div.style.borderLeft = `8px solid ${houseColor}`;
+        div.innerHTML = `
+  <img src="${image}" alt="${c.name}" class="char-img" />
+  <h3>${c.name}</h3>
+  <p><strong>House:</strong> ${c.house || "N/A"}</p>
+  <p><strong>Ancestry:</strong> ${c.ancestry || "Unknown"}</p>
+  <p><strong>Patronus:</strong> ${c.patronus || "None"}</p>
+  <p><strong>Wand:</strong> ${c.wand.wood || ""} ${c.wand.core || ""}</p>
+`;
+        charList.appendChild(div);
+      });
+    }
+
+    function loadHousesManually() {
+  const houses = [
+  {
+    name: "Gryffindor",
+    founder: "Godric Gryffindor",
+    traits: ["Courage", "Bravery", "Determination"],
+    logo: "griffindor.png"
+  },
+  {
+    name: "Slytherin",
+    founder: "Salazar Slytherin",
+    traits: ["Ambition", "Cunning", "Leadership"],
+    logo: "slytherin.png"
+  },
+  {
+    name: "Ravenclaw",
+    founder: "Rowena Ravenclaw",
+    traits: ["Intelligence", "Wit", "Wisdom"],
+    logo: "ravenclaw.png"
+  },
+  {
+    name: "Hufflepuff",
+    founder: "Helga Hufflepuff",
+    traits: ["Loyalty", "Patience", "Hard Work"],
+    logo: "hufflepuff.png"
+  }
+];
+
+
+  const houseList = document.getElementById("houseList");
+  houseList.innerHTML = "";
+
+  houses.forEach(h => {
+    const div = document.createElement("div");
+    div.className = "house-card";
+
+    div.innerHTML = `
+  <img src="${h.logo}" alt="${h.name} logo" class="house-logo" />
+  <h3>${h.name}</h3>
+  <p><strong>Founder:</strong> ${h.founder}</p>
+  <p><strong>Traits:</strong> ${h.traits.join(", ")}</p>
+`;
+
+    
+    houseList.appendChild(div);
+  });
+}
+
+    fetchSpells();
+    fetchCharacters();
+    loadHousesManually();
+  </script>
+</body>
+
+</html>
